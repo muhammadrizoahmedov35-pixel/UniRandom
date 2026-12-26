@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141e">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Kalit — Parol generatori</title>
+  <style>
+    /* 1. Dizayn va telefon ekraniga moslashish */
+    :root{color-scheme:dark;--bg:#0e111a;--panel:#171d29;--line:#303a4a;--text:#f4f6fb;--muted:#a3afc3;--accent:#a7f3c6;--weak:#ff8a91;--medium:#f5ca79;--strong:#78e6a3;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 48% -15%,#24463e 0,transparent 52%),radial-gradient(ellipse at 100% 100%,#1b2439 0,transparent 65%),var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+    button,input{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .shell{max-width:680px;margin:auto;padding:28px 20px max(24px,env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:2px;font-weight:800}
+    .logo{width:34px;height:34px;border:1px solid #a7f3c677;border-radius:10px;display:grid;place-items:center;position:relative;background:#17382d}
+    .logo::before{content:"";width:13px;height:12px;border:2px solid var(--accent);border-radius:3px;position:absolute;top:15px}
+    .logo::after{content:"";width:9px;height:9px;border:2px solid var(--accent);border-bottom:0;border-radius:7px 7px 0 0;position:absolute;top:7px}
+    .private{font-size:12px;color:var(--accent);display:flex;align-items:center;gap:7px}
+    .private::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #a7f3c699}
+    .intro{padding:42px 0 24px}
+    h1{font-size:clamp(34px,7vw,47px);letter-spacing:-1.8px;line-height:1.08;margin:0 0 12px;font-weight:760}
+    p{margin:0;color:var(--muted);font-size:14px}
+    .card{border:1px solid var(--line);border-radius:24px;padding:24px;background:linear-gradient(145deg,#202a36,#171c28 65%);box-shadow:0 24px 80px #0005}
+    label,legend{font-size:14px;color:#e3eaf4;font-weight:650}
+    .output{background:#0d121b;border:1px solid #3b5060;border-radius:14px;padding:12px;margin:9px 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    #password{width:100%;min-width:0;background:transparent;border:0;color:var(--text);font:600 clamp(14px,4vw,20px)/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.35px;padding:9px 4px;outline:none}
+    #password:focus-visible{outline:2px solid var(--accent);border-radius:6px}
+    .copy{background:#293b40;color:var(--accent);border:1px solid #45655e;border-radius:9px;padding:10px 12px;min-height:44px;font-size:13px;font-weight:750}
+    .copy:disabled{opacity:.42;cursor:default}
+    #status{min-height:22px;font-size:12px;color:var(--accent);margin-bottom:10px}
+    #status[data-error="true"]{color:var(--weak)}
+    .strength-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+    #strengthText{font-weight:760;color:var(--meter-color,var(--muted))}
+    .meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
+    .meter span{height:6px;border-radius:4px;background:#37404d;transition:background .22s}
+    .meter span.on{background:var(--meter-color);box-shadow:0 0 8px color-mix(in srgb,var(--meter-color) 20%,transparent)}
+    #entropy{font-size:11px;color:var(--muted)}
+    .separator{border:0;border-top:1px solid var(--line);margin:23px 0}
+    .length-row{display:flex;justify-content:space-between;align-items:center}
+    #lengthValue{font:700 29px/1 ui-monospace,Consolas,monospace;color:var(--accent)}
+    input[type=range]{appearance:none;width:100%;height:8px;border-radius:12px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,50%),#394454 var(--progress,50%),#394454 100%);margin:22px 0 10px;cursor:pointer}
+    input[type=range]::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:3px solid #182a23;background:var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--accent)}
+    input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #182a23;background:var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--accent)}
+    .limits{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:20px}
+    fieldset{margin:0;padding:0;border:0;min-width:0}
+    legend{margin-bottom:10px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .option{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);background:#121923;border-radius:12px;cursor:pointer;min-height:65px}
+    .option:has(input:checked){border-color:#a7f3c64d;background:#1a2c2d}
+    .option input{appearance:none;display:grid;place-content:center;width:20px;height:20px;margin:0;border:1px solid #647384;border-radius:5px;flex-shrink:0;cursor:pointer}
+    .option input:checked{background:var(--accent);border-color:var(--accent)}
+    .option input:checked::after{content:"";width:9px;height:5px;border-bottom:2px solid #15291e;border-left:2px solid #15291e;transform:rotate(-45deg) translateY(-1px)}
+    .option strong{display:block;font-size:13px}
+    .option small{display:block;color:var(--muted);font:12px ui-monospace,monospace;margin-top:3px}
+    .generate{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:12px;background:var(--accent);color:#142d20;font-weight:800;letter-spacing:.2px;font-size:16px;box-shadow:0 6px 24px #a7f3c620;transition:filter .15s,transform .15s}
+    .generate:hover:not(:disabled),.copy:hover:not(:disabled){filter:brightness(1.11)}.generate:active:not(:disabled){transform:scale(.985)}.generate:disabled{opacity:.45;cursor:default}
+    .security{margin-top:15px;border:1px solid var(--line);border-radius:15px;background:#141b25;padding:15px 17px}
+    summary{cursor:pointer;font-size:13px;color:#d9e6e9;font-weight:650}
+    details p{margin-top:10px;font-size:13px}
+    code{color:var(--accent);overflow-wrap:anywhere}
+    footer{margin-top:auto;padding-top:30px;text-align:center;color:var(--muted);font-size:12px}
+    footer a{font-weight:650;text-decoration:none;color:#b9dfcd}footer a:hover{text-decoration:underline}
+    @media(max-width:420px){.shell{padding:20px 14px max(20px,env(safe-area-inset-bottom))}.intro{padding-top:32px}.card{padding:17px;border-radius:20px}.option{padding:10px 8px;gap:7px}.option strong{font-size:12px}.option small{font-size:11px}.output{padding:8px}.copy{padding:9px}.private{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="logo" aria-hidden="true"></span>KALIT</div>
+      <div class="private">Brauzer ichida ishlaydi</div>
+    </header>
+    <div class="intro">
+      <h1>Parol generatori</h1>
+      <p>Har bir akkaunt uchun yangi, tasodifiy parol yarating.</p>
+    </div>
+
+    <section class="card" aria-label="Parol yaratish">
+      <!-- 2. Natija, nusxalash va kuchlilik -->
+      <label for="password">Yaratilgan parol</label>
+      <div class="output">
+        <input id="password" readonly autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Parol yarating" aria-describedby="status">
+        <button id="copy" class="copy" type="button" disabled>Nusxalash</button>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="strength" class="strength-top"><span>Kuchlilik</span><strong id="strengthText">—</strong></div>
+      <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div id="entropy">Tasodifiylik bahosi parol yaratilganda chiqadi.</div>
+      <hr class="separator">
+      <!-- 3. Sozlamalar -->
+      <div class="length-row">
+        <label for="length">Parol uzunligi</label>
+        <output id="lengthValue" for="length">20</output>
+      </div>
+      <input id="length" type="range" min="8" max="32" value="20" step="1">
+      <div class="limits"><span>8</span><span>32</span></div>
+      <fieldset>
+        <legend>Belgilar turi</legend>
+        <div class="options">
+          <label class="option"><input id="upper" type="checkbox" checked><span><strong>Katta harflar</strong><small>A–Z</small></span></label>
+          <label class="option"><input id="lower" type="checkbox" checked><span><strong>Kichik harflar</strong><small>a–z</small></span></label>
+          <label class="option"><input id="digits" type="checkbox" checked><span><strong>Raqamlar</strong><small>0–9</small></span></label>
+          <label class="option"><input id="symbols" type="checkbox" checked><span><strong>Maxsus belgilar</strong><small>! @ # $ %</small></span></label>
+        </div>
+      </fieldset>
+      <button id="generate" class="generate" type="button">Parol yaratish ↻</button>
+    </section>
+    <details class="security">
+      <summary>Parollar qanday himoyalanadi?</summary>
+      <p>Generator <code>crypto.getRandomValues()</code> bilan kriptografik tasodifiy sonlar oladi. <code>Math.random()</code> parol yaratish uchun mo‘ljallanmagan.</p>
+      <p>Parol serverga yuborilmaydi va sayt uni saqlamaydi. Nusxalashni tanlasangiz, u qurilmaning almashuv buferiga o'tadi. Kuchlilik bahosi tasodifiy parollar uchun hisoblanadi, mutlaq xavfsizlik kafolati emas.</p>
+    </details>
+    <footer>Platforma muallifi: <a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">KomilovaM ✦</a></footer>
+  </main>
+
+  <script>
+    'use strict';
+    // 4. Belgilar to'plamlari va kriptografik tasodifiylik.
+    const groups = {
+      upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      lower: 'abcdefghijklmnopqrstuvwxyz',
+      digits: '0123456789',
+      symbols: '!@#$%^&*()-_=+[]{};:,.<>?/~'
+    };
+    const $ = id => document.getElementById(id);
+    const lengthInput = $('length');
+    const boxes = Object.keys(groups).map(id => $(id));
+    const password = $('password');
+    const randomBytes = new Uint32Array(1);
+    let statusVersion = 0;
+
+    // 2^32 ga teng bo'linmaydigan qoldiqni rad etish: har bir indeks teng ehtimolli.
+    function randomIndex(size) {
+      if (!Number.isInteger(size) || size < 1 || size > 0x100000000) throw new RangeError('Invalid size');
+      const limit = 0x100000000 - (0x100000000 % size);
+      let value;
+      do { globalThis.crypto.getRandomValues(randomBytes); value = randomBytes[0]; } while (value >= limit);
+      return value % size;
+    }
+
+    function makePassword(length, pools) {
+      if (!Number.isInteger(length) || length < 8 || length > 32 || !pools.length) throw new Error('Invalid settings');
+      const alphabet = pools.join('');
+      let candidate;
+      // Har bir tanlangan guruhdan kamida bitta belgi bo'lishi shart.
+      // Mos kelmagan to'liq parol tashlanadi: qolgan parollar bir xil ehtimolli.
+      do {
+        candidate = Array.from({length}, () => alphabet[randomIndex(alphabet.length)]).join('');
+      } while (!pools.every(pool => Array.from(candidate).some(ch => pool.includes(ch))));
+      return candidate;
+    }
+
+    // 5. Kuchlilik: barcha tanlangan guruhlarni o'z ichiga olgan
+    // parollar sonini inclusion-exclusion orqali hisoblaymiz.
+    function entropyBits(length, pools) {
+      const total = pools.reduce((sum, p) => sum + p.length, 0);
+      let valid = 0n;
+      for (let mask = 0; mask < (1 << pools.length); mask++) {
+        let missing = 0, excluded = 0;
+        for (let i = 0; i < pools.length; i++) {
+          if (mask & (1 << i)) { excluded += pools[i].length; missing++; }
+        }
+        const term = BigInt(total - excluded) ** BigInt(length);
+        valid += missing % 2 ? -term : term;
+      }
+      return Math.log2(Number(valid));
+    }
+
+    function setStatus(message = '', error = false) {
+      statusVersion++;
+      $('status').textContent = message;
+      $('status').dataset.error = String(error);
+      return statusVersion;
+    }
+
+    function showStrength(bits) {
+      const levels = bits < 50 ? ['Zaif', 1, 'var(--weak)'] :
+        bits < 80 ? ['O‘rta', 2, 'var(--medium)'] :
+        bits < 120 ? ['Kuchli', 3, 'var(--strong)'] : ['Kuchli', 4, 'var(--strong)'];
+      const [label, bars, color] = levels;
+      document.querySelector('.card').style.setProperty('--meter-color', color);
+      $('strengthText').textContent = label;
+      Array.from($('meter').children).forEach((el, i) => el.classList.toggle('on', i < bars));
+      $('entropy').textContent = 'Tasodifiylik: taxminan ' + Math.floor(bits) + ' bit';
+    }
+
+    // 6. Interfeys hodisalari. Sozlamalar o'zgarsa yangi parol yaratiladi.
+    function generate() {
+      const length = Number(lengthInput.value);
+      const pools = boxes.filter(box => box.checked).map(box => groups[box.id]);
+      $('lengthValue').textContent = String(length);
+      lengthInput.style.setProperty('--progress', (length - 8) / 24 * 100 + '%');
+      $('generate').disabled = !pools.length;
+      password.value = '';
+      $('copy').disabled = true;
+      $('copy').textContent = 'Nusxalash';
+      setStatus();
+      if (!pools.length) {
+        $('strengthText').textContent = '—';
+        $('entropy').textContent = 'Belgilar turi tanlanmagan.';
+        Array.from($('meter').children).forEach(el => el.classList.remove('on'));
+        setStatus('Kamida bitta belgi turini tanlang.', true);
+        return;
+      }
+      try {
+        password.value = makePassword(length, pools);
+        showStrength(entropyBits(length, pools));
+        $('copy').disabled = false;
+      } catch {
+        $('strengthText').textContent = '—';
+        $('entropy').textContent = 'Parol yaratilmadi.';
+        Array.from($('meter').children).forEach(el => el.classList.remove('on'));
+        setStatus('Xavfsiz tasodifiylik mavjud emas. Zamonaviy brauzerda oching.', true);
+      }
+    }
+
+    $('generate').addEventListener('click', generate);
+    lengthInput.addEventListener('input', generate);
+    boxes.forEach(box => box.addEventListener('change', generate));
+
+    // 7. Clipboard API: faqat foydalanuvchi bosganda, tasdiqlangan muvaffaqiyatdan so'ng xabar.
+    $('copy').addEventListener('click', async () => {
+      const value = password.value;
+      if (!value) return;
+      const version = statusVersion;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (version !== statusVersion || password.value !== value) return;
+        const copied = setStatus('✓ Parol nusxalandi!');
+        $('copy').textContent = 'Nusxalandi';
+        setTimeout(() => {
+          if (copied === statusVersion) { setStatus(); $('copy').textContent = 'Nusxalash'; }
+        }, 2400);
+      } catch {
+        if (version !== statusVersion || password.value !== value) return;
+        password.focus();
+        password.select();
+        setStatus('Avtomatik nusxalash ishlamadi. Belgilangan parolni qo‘lda nusxalang.', true);
+      }
+    });
+
+    generate();
+  </script>
+</body>
+</html>
